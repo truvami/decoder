@@ -249,6 +249,8 @@ func (t TagXLv1Decoder) getConfig(port uint8, payload []byte) (common.PayloadCon
 			TargetType: reflect.TypeOf(Port163Payload{}),
 			Features:   []decoder.Feature{decoder.FeatureBle, decoder.FeatureMoving, decoder.FeatureTimestamp, decoder.FeatureBuffered},
 		}, nil
+	case 164:
+		return port164PayloadConfig(payload)
 	case 197:
 		if len(payload) < 1 {
 			return common.PayloadConfig{}, common.ErrPayloadTooShort

@@ -35,7 +35,7 @@ func WithSkipValidation(skipValidation bool) Option {
 
 // https://docs.truvami.com/docs/payloads/tag-S
 // https://docs.truvami.com/docs/payloads/tag-L
-func (t TagSLv1Decoder) getConfig(port uint8) (common.PayloadConfig, error) {
+func (t TagSLv1Decoder) getConfig(port uint8, payload []byte) (common.PayloadConfig, error) {
 	switch port {
 	case 1:
 		return common.PayloadConfig{
@@ -349,6 +349,8 @@ func (t TagSLv1Decoder) getConfig(port uint8) (common.PayloadConfig, error) {
 			TargetType: reflect.TypeOf(Port151Payload{}),
 			Features:   []decoder.Feature{decoder.FeatureBuffered, decoder.FeatureDutyCycle, decoder.FeatureConfigChange, decoder.FeatureMoving, decoder.FeatureGNSS, decoder.FeatureTimestamp, decoder.FeatureBattery, decoder.FeatureWiFi},
 		}, nil
+	case 164:
+		return port164PayloadConfig(payload)
 	case 198:
 		return common.PayloadConfig{
 			Fields: []common.FieldConfig{
@@ -383,7 +385,12 @@ func (t TagSLv1Decoder) getConfig(port uint8) (common.PayloadConfig, error) {
 }
 
 func (t TagSLv1Decoder) Decode(ctx context.Context, data string, port uint8) (*decoder.DecodedUplink, error) {
-	config, err := t.getConfig(port)
+	bytes, err := common.HexStringToBytes(data)
+	if err != nil {
+		return nil, err
+	}
+
+	config, err := t.getConfig(port, bytes)
 	if err != nil {
 		return nil, err
 	}

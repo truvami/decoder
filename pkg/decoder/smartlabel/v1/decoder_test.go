@@ -642,6 +642,10 @@ func TestFeatures(t *testing.T) {
 			port:    4,
 		},
 		{
+			payload: "0002d30b070082491f11256718d9fe0ede190505",
+			port:    10,
+		},
+		{
 			payload: "0f50107904da8d",
 			port:    11,
 		},
@@ -649,14 +653,6 @@ func TestFeatures(t *testing.T) {
 			payload:         "0ed80e420dac0cb20b22",
 			port:            150,
 			allowNoFeatures: true,
-		},
-		{
-			payload: "87821f50490200b520fbe977844d222a3a14a89293956245cc75a9ca1bbc25ddf658542909",
-			port:    192,
-		},
-		{
-			payload: "fdb7218f6c166fadb359ea3bdec77daff72faac81784ab263386a455d3a73592a063900ba262b95a6ffc86",
-			port:    197,
 		},
 		{
 			payload: "00d63385f8ee30c2d0a0382c2601db",
@@ -675,8 +671,36 @@ func TestFeatures(t *testing.T) {
 			port:    163,
 		},
 		{
-			payload: "0002d30b070082491f11256718d9fe0ede190505",
-			port:    10,
+			payload: "00c8b5eded55a313c0a0b8b5e86e31b894a765f3ad40b0001122334455a866778899aabba0ccddeeff0011",
+			port:    160,
+		},
+		{
+			payload: "6b0842e50103c358c3560aa0ad",
+			port:    164,
+		},
+		{
+			payload: "6b0842e50103c358c3560aa0adc109158e",
+			port:    164,
+		},
+		{
+			payload: "6b0842e50103c358c3560aa0adc109158ec10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392b",
+			port:    164,
+		},
+		{
+			payload: "6b0842e50103c358c3560aa0adc109158ec10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392bc10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392b",
+			port:    164,
+		},
+		{
+			payload: "6b0842e50103c358c3560aa0adc109158ec10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392bc10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392bc10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392b",
+			port:    164,
+		},
+		{
+			payload: "87821f50490200b520fbe977844d222a3a14a89293956245cc75a9ca1bbc25ddf658542909",
+			port:    192,
+		},
+		{
+			payload: "fdb7218f6c166fadb359ea3bdec77daff72faac81784ab263386a455d3a73592a063900ba262b95a6ffc86",
+			port:    197,
 		},
 	}
 
