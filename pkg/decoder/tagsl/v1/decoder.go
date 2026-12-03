@@ -172,6 +172,7 @@ func (t TagSLv1Decoder) getConfig(port uint8, payload []byte) (common.PayloadCon
 				{Name: "Speed", Start: 21, Length: 1, Optional: true, Transform: func(v any) any {
 					return float64(v.([]byte)[0])
 				}},
+				{Name: "PowerMode", Start: 22, Length: 1, Optional: true},
 			},
 			TargetType: reflect.TypeOf(Port10Payload{}),
 			Features:   []decoder.Feature{decoder.FeatureDutyCycle, decoder.FeatureConfigChange, decoder.FeatureMoving, decoder.FeatureGNSS, decoder.FeatureTimestamp, decoder.FeatureBattery},
@@ -287,6 +288,7 @@ func (t TagSLv1Decoder) getConfig(port uint8, payload []byte) (common.PayloadCon
 				{Name: "Speed", Start: 23, Length: 1, Optional: true, Transform: func(v any) any {
 					return float64(v.([]byte)[0])
 				}},
+				{Name: "PowerMode", Start: 24, Length: 1, Optional: true},
 			},
 			TargetType: reflect.TypeOf(Port110Payload{}),
 			Features:   []decoder.Feature{decoder.FeatureBuffered, decoder.FeatureDutyCycle, decoder.FeatureConfigChange, decoder.FeatureMoving, decoder.FeatureGNSS, decoder.FeatureTimestamp, decoder.FeatureBattery},
