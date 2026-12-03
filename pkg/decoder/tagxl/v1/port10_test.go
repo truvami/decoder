@@ -126,7 +126,7 @@ func TestPort10_RejectsUnknownTrailingBytes(t *testing.T) {
 	// the maximum length is derived from the configured fields: a byte the decoder doesn't
 	// know yet is rejected, so the decoder must be updated before firmware appends more
 	dec := NewTagXLv1Decoder(context.TODO(), solver.MockSolverV1{}, logger.Logger)
-	_, err := dec.Decode(context.TODO(), "0002d30b070082491f11256718d9fe0ede1905050c22ff", 10)
+	_, err := dec.Decode(context.TODO(), "0002d30b070082491f11256718d9fe0ede1905050c2201ff", 10)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "payload too long")
 }

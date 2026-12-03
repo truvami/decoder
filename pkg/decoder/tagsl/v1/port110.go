@@ -44,6 +44,7 @@ type Port110Payload struct {
 	Satellites   *uint8         `json:"satellites" validate:"gte=3,lte=27"`
 	Accuracy     *float64       `json:"accuracy"`
 	Speed        *float64       `json:"speed"`
+	PowerMode    *uint8         `json:"powerMode"`
 }
 
 func (p Port110Payload) MarshalJSON() ([]byte, error) {
@@ -56,13 +57,26 @@ func (p Port110Payload) MarshalJSON() ([]byte, error) {
 	if p.PDOP != nil {
 		pdop = common.StringPtr(fmt.Sprintf("%.1fm", *p.PDOP))
 	}
-	var accuracy *string
+	var accuracy *string = nil
 	if p.Accuracy != nil {
 		accuracy = common.StringPtr(fmt.Sprintf("%.0fm", *p.Accuracy))
 	}
-	var speed *string
+	var speed *string = nil
 	if p.Speed != nil {
 		speed = common.StringPtr(fmt.Sprintf("%.0fkm/h", *p.Speed))
+	}
+	var powerMode *string = nil
+	if p.PowerMode != nil {
+		switch *p.PowerMode {
+		case 0:
+			powerMode = common.StringPtr("full power")
+		case 1:
+			powerMode = common.StringPtr("power save")
+		case 2:
+			powerMode = common.StringPtr("cruise")
+		default:
+			powerMode = common.StringPtr("unknown")
+		}
 	}
 	return json.Marshal(&struct {
 		*Alias
@@ -74,6 +88,7 @@ func (p Port110Payload) MarshalJSON() ([]byte, error) {
 		Satellites *uint8  `json:"satellites"`
 		Accuracy   *string `json:"accuracy"`
 		Speed      *string `json:"speed"`
+		PowerMode  *string `json:"powerMode"`
 	}{
 		Alias:      (*Alias)(&p),
 		Altitude:   fmt.Sprintf("%.1fm", p.Altitude),
@@ -84,6 +99,7 @@ func (p Port110Payload) MarshalJSON() ([]byte, error) {
 		Satellites: p.Satellites,
 		Accuracy:   accuracy,
 		Speed:      speed,
+		PowerMode:  powerMode,
 	})
 }
 

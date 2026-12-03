@@ -94,9 +94,34 @@ func (t TagXLv1Decoder) getConfig(port uint8, payload []byte) (common.PayloadCon
 				{Name: "Speed", Start: 21, Length: 1, Optional: true, Transform: func(v any) any {
 					return float64(v.([]byte)[0])
 				}},
+				{Name: "PowerMode", Start: 22, Length: 1, Optional: true},
 			},
 			TargetType: reflect.TypeOf(Port10Payload{}),
 			Features:   []decoder.Feature{decoder.FeatureGNSS, decoder.FeatureTimestamp, decoder.FeatureBattery, decoder.FeatureMoving},
+		}, nil
+	case 110:
+		return common.PayloadConfig{
+			Fields: []common.FieldConfig{
+				{Name: "BufferLevel", Start: 0, Length: 2},
+				{Name: "Moving", Start: 2, Length: 1, Transform: moving},
+				{Name: "Latitude", Start: 3, Length: 4, Transform: latitude},
+				{Name: "Longitude", Start: 7, Length: 4, Transform: longitude},
+				{Name: "Altitude", Start: 11, Length: 2, Transform: altitude},
+				{Name: "Timestamp", Start: 13, Length: 4, Transform: timestamp},
+				{Name: "Battery", Start: 17, Length: 2, Transform: battery},
+				{Name: "TTF", Start: 19, Length: 1, Transform: ttf},
+				{Name: "PDOP", Start: 20, Length: 1, Transform: pdop},
+				{Name: "Satellites", Start: 21, Length: 1},
+				{Name: "Accuracy", Start: 22, Length: 1, Optional: true, Transform: func(v any) any {
+					return float64(v.([]byte)[0])
+				}},
+				{Name: "Speed", Start: 23, Length: 1, Optional: true, Transform: func(v any) any {
+					return float64(v.([]byte)[0])
+				}},
+				{Name: "PowerMode", Start: 24, Length: 1, Optional: true},
+			},
+			TargetType: reflect.TypeOf(Port110Payload{}),
+			Features:   []decoder.Feature{decoder.FeatureBuffered, decoder.FeatureGNSS, decoder.FeatureTimestamp, decoder.FeatureBattery, decoder.FeatureMoving},
 		}, nil
 	case 150:
 		return common.PayloadConfig{

@@ -613,7 +613,7 @@ func TestDecode(t *testing.T) {
 		},
 		{
 			port:           10,
-			payload:        "0002d30b070082491f11256718d9fe0ede1905050708deadbeef", // pragma: allowlist secret
+			payload:        "0002d30b070082491f11256718d9fe0ede190505070801deadbeef", // pragma: allowlist secret
 			skipValidation: true,
 			expected: Port10Payload{
 				Latitude:   47.385351,
@@ -626,6 +626,7 @@ func TestDecode(t *testing.T) {
 				TTF:        helpers.DurationPtr(time.Duration(25) * time.Second),
 				Accuracy:   helpers.Float64Ptr(7),
 				Speed:      helpers.Float64Ptr(8),
+				PowerMode:  helpers.Uint8Ptr(1),
 			},
 		},
 		{
@@ -1125,7 +1126,7 @@ func TestDecode(t *testing.T) {
 		},
 		{
 			port:           110,
-			payload:        "01020002d309ae008247c5113966c45d640f7ee720040708deadbeef", // pragma: allowlist secret
+			payload:        "01020002d309ae008247c5113966c45d640f7ee72004070801deadbeef", // pragma: allowlist secret
 			skipValidation: true,
 			expected: Port110Payload{
 				BufferLevel: 258,
@@ -1141,6 +1142,7 @@ func TestDecode(t *testing.T) {
 				Satellites:  helpers.Uint8Ptr(4),
 				Accuracy:    helpers.Float64Ptr(7),
 				Speed:       helpers.Float64Ptr(8),
+				PowerMode:   helpers.Uint8Ptr(1),
 			},
 		},
 		{
