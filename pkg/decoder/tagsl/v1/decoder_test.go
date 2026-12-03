@@ -2090,6 +2090,7 @@ func TestFeatures(t *testing.T) {
 		payload         string
 		port            uint8
 		allowNoFeatures bool
+		beacons         uint8
 	}{
 		{
 			payload: "8002cdcd1300744f5e166018040b14341a",
@@ -2102,6 +2103,7 @@ func TestFeatures(t *testing.T) {
 		{
 			payload: "822f0101f052fab920feafd0e4158b38b9afe05994cb2f5cb2a1b2c3d4e5f6aea1b2c3d4e5f6aea1b2c3d4e5f6ae",
 			port:    3,
+			beacons: 6,
 		},
 		{
 			payload: "0000012c00000e1000001c200078012c05dc02020100010200002328",
@@ -2167,22 +2169,27 @@ func TestFeatures(t *testing.T) {
 		{
 			payload: "6b0842e50103c358c3560aa0ad", // pragma: allowlist secret
 			port:    164,
+			beacons: 1,
 		},
 		{
 			payload: "6b0842e50103c358c3560aa0adc109158e", // pragma: allowlist secret
 			port:    164,
+			beacons: 2,
 		},
 		{
 			payload: "6b0842e50103c358c3560aa0adc109158ec10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392b", // pragma: allowlist secret
 			port:    164,
+			beacons: 21,
 		},
 		{
 			payload: "6b0842e50103c358c3560aa0adc109158ec10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392bc10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392b", // pragma: allowlist secret
 			port:    164,
+			beacons: 40,
 		},
 		{
 			payload: "6b0842e50103c358c3560aa0adc109158ec10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392bc10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392bc10aa9e5c10a0aa6c109fbd6c00972bcbf0918a0be095881bd09d548bc08d460bc092128bb08f6bbbb09dfc3ba095a32b6095781b60a0d64b509ff0eb4091510b30a1473b30a3493ad0a392b", // pragma: allowlist secret
 			port:    164,
+			beacons: 59,
 		},
 		{
 			payload: "043131373a7372632f6770732e633a6770735f73746172745f6d756c7469706c65",
@@ -2271,6 +2278,9 @@ func TestFeatures(t *testing.T) {
 				}
 				if ble.GetBeacons() == nil {
 					t.Fatalf("expected non nil beacons")
+				}
+				if test.beacons != 0 && uint8(len(ble.GetBeacons())) != test.beacons {
+					t.Fatalf("expected %d beacons but received %d beacons", test.beacons, uint8(len(ble.GetBeacons())))
 				}
 			}
 			if decodedPayload.Is(decoder.FeatureMoving) {
