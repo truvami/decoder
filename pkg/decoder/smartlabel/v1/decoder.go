@@ -53,7 +53,7 @@ func WithFallbackSolver(fallbackSolver solver.SolverV1) Option {
 }
 
 // https://docs.truvami.com/docs/payloads/smartlabel
-func (t SmartLabelv1Decoder) getConfig(port uint8, data string) (common.PayloadConfig, error) {
+func (t SmartLabelv1Decoder) getConfig(port uint8, payload []byte) (common.PayloadConfig, error) {
 	switch port {
 	case 1:
 		return common.PayloadConfig{
@@ -240,6 +240,8 @@ func (t SmartLabelv1Decoder) getConfig(port uint8, data string) (common.PayloadC
 			TargetType: reflect.TypeOf(Port163Payload{}),
 			Features:   []decoder.Feature{decoder.FeatureBle, decoder.FeatureMoving, decoder.FeatureTimestamp},
 		}, nil
+	case 164:
+		return port164PayloadConfig(payload)
 	case 197:
 		return common.PayloadConfig{
 			Fields: []common.FieldConfig{
@@ -266,6 +268,11 @@ func (t SmartLabelv1Decoder) getConfig(port uint8, data string) (common.PayloadC
 }
 
 func (t SmartLabelv1Decoder) Decode(ctx context.Context, data string, port uint8) (*decoder.DecodedUplink, error) {
+	bytes, err := common.HexStringToBytes(data)
+	if err != nil {
+		return nil, err
+	}
+
 	switch port {
 	case 192:
 		uplink, err := t.solver.Solve(ctx, data)
@@ -285,7 +292,7 @@ func (t SmartLabelv1Decoder) Decode(ctx context.Context, data string, port uint8
 
 		return uplink, nil
 	default:
-		config, err := t.getConfig(port, data)
+		config, err := t.getConfig(port, bytes)
 		if err != nil {
 			return nil, err
 		}
