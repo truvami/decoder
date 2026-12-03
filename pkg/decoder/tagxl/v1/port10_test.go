@@ -73,7 +73,7 @@ func TestPort10_OptionalAccuracyAndSpeed(t *testing.T) {
 	t.Parallel()
 
 	// 20-byte uplink from older firmware, then with hAcc (12 m) and speed over ground (34 km/h) appended
-	base := "0002d30b070082491f11256718d9fe0ede190505"
+	base := "0002d30b070082491f11256718d9fe0ede190505" // pragma: allowlist secret
 	tests := []struct {
 		name     string
 		payload  string
