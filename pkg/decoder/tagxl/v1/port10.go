@@ -103,6 +103,7 @@ var _ decoder.UplinkFeatureTimestamp = &Port10Payload{}
 var _ decoder.UplinkFeatureGNSS = &Port10Payload{}
 var _ decoder.UplinkFeatureBattery = &Port10Payload{}
 var _ decoder.UplinkFeatureMoving = &Port10Payload{}
+var _ decoder.UplinkFeatureGNSSPowerMode = &Port10Payload{}
 
 func (p Port10Payload) GetTimestamp() *time.Time {
 	return &p.Timestamp
@@ -146,4 +147,8 @@ func (p Port10Payload) GetLowBattery() *bool {
 
 func (p Port10Payload) IsMoving() bool {
 	return p.Moving
+}
+
+func (p Port10Payload) GetGNSSPowerMode() *uint8 {
+	return p.PowerMode
 }

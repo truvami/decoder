@@ -89,6 +89,14 @@ type UplinkFeatureGNSS interface {
 	GetSatellites() *uint8
 }
 
+// UplinkFeatureGNSSPowerMode is implemented by GNSS payloads that report the power mode the GNSS
+// receiver took the fix in. It is specific to GNSS; it says nothing about the device as a whole.
+type UplinkFeatureGNSSPowerMode interface {
+	// GetGNSSPowerMode returns the raw GNSS receiver power mode (0 = full power, 1 = power save, 2 = cruise),
+	// or nil when the payload does not carry it.
+	GetGNSSPowerMode() *uint8
+}
+
 type UplinkFeatureBuffered interface {
 	IsBuffered() bool
 	GetBufferLevel() *uint16
