@@ -108,7 +108,7 @@ var _ decoder.UplinkFeatureGNSS = &Port110Payload{}
 var _ decoder.UplinkFeatureBattery = &Port110Payload{}
 var _ decoder.UplinkFeatureBuffered = &Port110Payload{}
 var _ decoder.UplinkFeatureMoving = &Port110Payload{}
-var _ decoder.UplinkFeaturePowerMode = &Port110Payload{}
+var _ decoder.UplinkFeatureGNSSPowerMode = &Port110Payload{}
 var _ decoder.UplinkFeatureDutyCycle = &Port110Payload{}
 var _ decoder.UplinkFeatureConfigChange = &Port110Payload{}
 
@@ -176,6 +176,6 @@ func (p Port110Payload) GetConfigChange() bool {
 	return p.ConfigChange
 }
 
-func (p Port110Payload) GetPowerMode() *uint8 {
+func (p Port110Payload) GetGNSSPowerMode() *uint8 {
 	return p.PowerMode
 }

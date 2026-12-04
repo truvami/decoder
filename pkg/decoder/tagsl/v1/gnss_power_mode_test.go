@@ -10,7 +10,7 @@ import (
 	"github.com/truvami/decoder/pkg/decoder"
 )
 
-func TestPowerModeFeature(t *testing.T) {
+func TestGNSSPowerModeFeature(t *testing.T) {
 	tests := []struct {
 		name     string
 		port     uint8
@@ -30,9 +30,9 @@ func TestPowerModeFeature(t *testing.T) {
 			require.NoError(t, err)
 			require.True(t, decoded.Is(decoder.FeatureGNSS))
 
-			powerMode, ok := decoded.Data.(decoder.UplinkFeaturePowerMode)
-			require.Truef(t, ok, "expected UplinkFeaturePowerMode, got %T", decoded.Data)
-			assert.Equal(t, test.expected, powerMode.GetPowerMode())
+			powerMode, ok := decoded.Data.(decoder.UplinkFeatureGNSSPowerMode)
+			require.Truef(t, ok, "expected UplinkFeatureGNSSPowerMode, got %T", decoded.Data)
+			assert.Equal(t, test.expected, powerMode.GetGNSSPowerMode())
 		})
 	}
 }
