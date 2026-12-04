@@ -291,6 +291,51 @@ func TestDecode(t *testing.T) {
 		},
 		{
 			port:    151,
+			payload: "4c05016302002a",
+			expected: Port151Payload{
+				BufferLevel: helpers.Uint16Ptr(42),
+			},
+		},
+		{
+			// truncated buffer level value is ignored instead of misread
+			port:     151,
+			payload:  "4c0401630105",
+			expected: Port151Payload{},
+		},
+		{
+			port:    151,
+			payload: "4c050163020000",
+			expected: Port151Payload{
+				BufferLevel: helpers.Uint16Ptr(0),
+			},
+		},
+		{
+			port:    151,
+			payload: "4c0501630201f4",
+			expected: Port151Payload{
+				BufferLevel: helpers.Uint16Ptr(500),
+			},
+		},
+		{
+			port:    151,
+			payload: "4c05016302ffff",
+			expected: Port151Payload{
+				BufferLevel: helpers.Uint16Ptr(65535),
+			},
+		},
+		{
+			// heartbeat: battery, scan counts and buffer level together
+			port:    151,
+			payload: "4c0f0345020d8f4b04019700006302012c", // pragma: allowlist secret
+			expected: Port151Payload{
+				Battery:     helpers.Float32Ptr(3.471),
+				GnssScans:   helpers.Uint16Ptr(407),
+				WifiScans:   helpers.Uint16Ptr(0),
+				BufferLevel: helpers.Uint16Ptr(300),
+			},
+		},
+		{
+			port:    151,
 			payload: "4c2a0940010f4104012c1c204204012c05dc43010644011e45020d4e4604f6c7d8104902000a4a0400000002",
 			expected: Port151Payload{
 				AccelerometerEnabled:                 helpers.BoolPtr(true),

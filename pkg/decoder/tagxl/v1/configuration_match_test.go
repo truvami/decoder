@@ -721,6 +721,7 @@ func TestTagXLCommandMatrix(t *testing.T) {
 		{name: "reset count 49", sent: "4c01014900", observed: "4c01014902000c"},
 		{name: "reset cause 4a", sent: "4c01014a00", observed: "4c01014a0400000001"},
 		{name: "scan counts 4b", sent: "4c01014b00", observed: "4c01014b0400010002"},
+		{name: "buffer 63", sent: "4c01016300", observed: "4c01016302000a"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
