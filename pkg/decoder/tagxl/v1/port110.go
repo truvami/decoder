@@ -101,6 +101,7 @@ var _ decoder.UplinkFeatureGNSS = &Port110Payload{}
 var _ decoder.UplinkFeatureBattery = &Port110Payload{}
 var _ decoder.UplinkFeatureBuffered = &Port110Payload{}
 var _ decoder.UplinkFeatureMoving = &Port110Payload{}
+var _ decoder.UplinkFeaturePowerMode = &Port110Payload{}
 
 func (p Port110Payload) GetTimestamp() *time.Time {
 	return &p.Timestamp
@@ -152,4 +153,8 @@ func (p Port110Payload) GetBufferLevel() *uint16 {
 
 func (p Port110Payload) IsMoving() bool {
 	return p.Moving
+}
+
+func (p Port110Payload) GetPowerMode() *uint8 {
+	return p.PowerMode
 }
