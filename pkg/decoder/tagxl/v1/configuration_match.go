@@ -197,7 +197,7 @@ func parseConfigurationSent(spec dialectSpec, payload []byte) (sentConfiguration
 		}
 
 		if setter, ok := spec.setters[tag]; ok {
-			if len(value) != setter.setterLen {
+			if len(value) < setter.setterLen || len(value) > setter.setterLen+setter.setterTail {
 				return sentConfiguration{}, errConfigurationMalformedTLV
 			}
 			if err := validateCommandValue(setter, value); err != nil {
@@ -245,10 +245,10 @@ func parseConfigurationObserved(requirements map[byte]configurationRequirement, 
 		}
 		requirement, required := requirements[tag]
 		if required {
-			if len(value) != requirement.spec.responseLen {
+			if len(value) < requirement.spec.responseLen || len(value) > requirement.spec.responseLen+requirement.spec.responseTail {
 				return nil, errConfigurationMalformedTLV
 			}
-			if requirement.spec.dataRate && len(value) > 0 && value[0] > configurationMaxDataRate {
+			if requirement.spec.dataRate && !dataRateInRange(value) {
 				return nil, errConfigurationInvalidDataRate
 			}
 			seen[tag] = append(seen[tag], append([]byte(nil), value...))
@@ -258,8 +258,17 @@ func parseConfigurationObserved(requirements map[byte]configurationRequirement, 
 	return seen, nil
 }
 
+func dataRateInRange(value []byte) bool {
+	for _, b := range value {
+		if b > configurationMaxDataRate {
+			return false
+		}
+	}
+	return true
+}
+
 func validateCommandValue(spec commandSpec, value []byte) error {
-	if spec.dataRate && len(value) > 0 && value[0] > configurationMaxDataRate {
+	if spec.dataRate && (!dataRateInRange(value) || (len(value) == 2 && value[1] > value[0])) {
 		return errConfigurationInvalidDataRate
 	}
 	if spec.validate != nil {
@@ -270,6 +279,10 @@ func validateCommandValue(spec commandSpec, value []byte) error {
 
 func compareRequirementValue(requirement configurationRequirement, observed []byte) bool {
 	sent := requirement.wantValue
+	if requirement.spec.responseTail > 0 {
+		// A shorter report means the firmware did not apply the extended setter.
+		return len(observed) >= len(sent) && bytes.Equal(sent, observed[:len(sent)])
+	}
 	if requirement.spec.prefixLen > 0 {
 		n := requirement.spec.prefixLen
 		if len(sent) < n || len(observed) < n {
@@ -289,7 +302,7 @@ func compareRequirementValue(requirement configurationRequirement, observed []by
 func expectedResponseSize(requirements map[byte]configurationRequirement) int {
 	size := 3
 	for _, requirement := range requirements {
-		size += 2 + requirement.spec.responseLen
+		size += 2 + requirement.spec.responseLen + requirement.spec.responseTail
 	}
 	return size
 }
