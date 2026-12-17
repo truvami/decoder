@@ -32,7 +32,7 @@ import (
 // | 4a  | 4    | reset cause register value                     | uint32     |
 // | 4b  | 4    | gnss scans since reset                         | uint16     |
 // |     |      | wifi scans since reset                         | uint16     |
-// | 4e  | 1    | Data rate setting (0-7)                        | uint8      |
+// | 4e  | 1-2  | Data rate (0-7); newer ts2 adds dr_ext (0-7)   | uint8      |
 // |     |      |   0: DR5 (EU868 SF7)                           |            |
 // |     |      |   1: DR4 (EU868 SF8)                           |            |
 // |     |      |   2: DR3 (EU868 SF9, US915 SF7)                |            |

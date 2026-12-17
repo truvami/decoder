@@ -941,3 +941,100 @@ func TestSmartLabelCommandMatrix(t *testing.T) {
 		})
 	}
 }
+
+func TestDataRateExtension(t *testing.T) {
+	const (
+		tagXL = ConfigurationDialectTagXL
+		sl2   = ConfigurationDialectSmartLabelV2
+	)
+	compareCases := []struct {
+		name     string
+		dialect  ConfigurationDialect
+		sent     string
+		observed string
+		want     ConfigurationComparison
+	}{
+		{"sl2 1-byte setter vs 2-byte report", sl2, "4c0401280102", "4c05014e020202", ConfigurationMatch},
+		{"sl2 1-byte setter ignores dr_ext", sl2, "4c0401280102", "4c05014e020201", ConfigurationMatch},
+		{"sl2 1-byte setter first byte differs", sl2, "4c0401280102", "4c05014e020302", ConfigurationMismatch},
+		{"sl2 1-byte setter vs 1-byte report", sl2, "4c0401280102", "4c04014e0102", ConfigurationMatch},
+		{"sl2 2-byte setter vs same report", sl2, "4c050128020302", "4c05014e020302", ConfigurationMatch},
+		{"sl2 2-byte setter dr_ext differs", sl2, "4c050128020302", "4c05014e020303", ConfigurationMismatch},
+		{"sl2 2-byte setter vs 1-byte report", sl2, "4c050128020302", "4c04014e0103", ConfigurationMismatch},
+		{"tagxl 1-byte setter vs 2-byte report", tagXL, "4c0401280102", "4c05014e020202", ConfigurationMatch},
+		{"tagxl getter vs 2-byte report", tagXL, "4c03014e00", "4c05014e020302", ConfigurationMatch},
+		{"tagxl getter vs 1-byte report", tagXL, "4c03014e00", "4c04014e0103", ConfigurationMatch},
+		{"sl2 getter vs 2-byte report", sl2, "4c03014e00", "4c05014e020302", ConfigurationMatch},
+		{"sl2 getter vs 1-byte report", sl2, "4c03014e00", "4c04014e0103", ConfigurationMatch},
+		{"real report 0302 tagxl", tagXL, "4c03014e00", "4c04014e020302", ConfigurationMatch},
+		{"real report 0202 tagxl", tagXL, "4c03014e00", "4c04014e020202", ConfigurationMatch},
+		{"real report 0201 tagxl", tagXL, "4c03014e00", "4c04014e020201", ConfigurationMatch},
+		{"real report 0302 sl2", sl2, "4c03014e00", "4c04014e020302", ConfigurationMatch},
+		{"real report 0202 sl2", sl2, "4c03014e00", "4c04014e020202", ConfigurationMatch},
+		{"real report 0201 sl2", sl2, "4c03014e00", "4c04014e020201", ConfigurationMatch},
+	}
+	for _, tc := range compareCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := CompareConfigurationFor(tc.dialect, tc.sent, tc.observed)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got != tc.want {
+				t.Fatalf("got %s, want %s", got, tc.want)
+			}
+		})
+	}
+
+	errCases := []struct {
+		name     string
+		dialect  ConfigurationDialect
+		sent     string
+		observed string
+		want     error
+	}{
+		{"sl2 dr_ext above dr", sl2, "4c050128020203", "4c05014e020202", errConfigurationInvalidDataRate},
+		{"sl2 sent dr_ext out of range", sl2, "4c050128020208", "4c05014e020202", errConfigurationInvalidDataRate},
+		{"sl2 observed dr_ext out of range", sl2, "4c0401280102", "4c05014e020208", errConfigurationInvalidDataRate},
+		{"sl2 3-byte setter", sl2, "4c06012803020202", "4c05014e020202", errConfigurationMalformedTLV},
+		{"sl2 3-byte report", sl2, "4c0401280102", "4c06014e03020202", errConfigurationMalformedTLV},
+		{"tagxl 2-byte setter", tagXL, "4c050128020302", "4c05014e020302", errConfigurationMalformedTLV},
+	}
+	for _, tc := range errCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assertConfigurationError(t, mustCompareErr(t, tc.dialect, tc.sent, tc.observed), tc.want)
+		})
+	}
+
+	t.Run("current configuration request", func(t *testing.T) {
+		got, err := BuildCurrentConfigurationRequest(sl2, "4c050128020302")
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if want := []byte{0x4c, 0x03, 0x01, 0x4e, 0x00}; !bytes.Equal(got, want) {
+			t.Fatalf("got %x, want %x", got, want)
+		}
+	})
+
+	// Getters 4e(4 bytes with the extension) + 51(18) + 60(9) + 41(6) + 45(4) + 49(4) + 61(3)
+	// + 3 envelope bytes = 51, the Smart Label v2 limit. Swapping 45, 49 and 61 for
+	// 42(6), 40(3) and 43(3) gives 52.
+	limitCases := []struct {
+		name    string
+		sent    string
+		wantErr error
+	}{
+		{"51 bytes accepted", "4c0f074e00510060004100450049006100", nil},
+		{"52 bytes rejected", "4c0f074e00510060004100420040004300", errConfigurationTooLarge},
+	}
+	for _, tc := range limitCases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := ValidateConfiguration(sl2, tc.sent)
+			if tc.wantErr == nil && err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if tc.wantErr != nil {
+				assertConfigurationError(t, err, tc.wantErr)
+			}
+		})
+	}
+}

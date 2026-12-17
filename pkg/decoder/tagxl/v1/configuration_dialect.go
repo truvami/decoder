@@ -31,6 +31,9 @@ type commandSpec struct {
 	prefixLen   int
 	dataRate    bool
 	validate    func([]byte) error
+	// optional extra bytes after setterLen/responseLen
+	setterTail   int
+	responseTail int
 }
 
 type dialectLimits struct {
@@ -114,7 +117,7 @@ var tagXLDialect = newDialectSpec(dialectLimits{maxCommands: 32, maxResponseByte
 	{setterTag: setterTagAdvertisementInterval, getterTag: tlvTagAdvertisementInterval, setterLen: 1, responseLen: 1, validate: tagXLAdvertisementValidate},
 	{setterTag: setterTagRotationFlags, getterTag: tlvTagRotationFlags, setterLen: 1, responseLen: 1, mask: 0x03},
 	{setterTag: 0x27, getterTag: 0x4d, setterLen: 2, responseLen: 2},
-	{setterTag: setterTagDataRate, getterTag: tlvTagDataRate, setterLen: 1, responseLen: 1, dataRate: true},
+	{setterTag: setterTagDataRate, getterTag: tlvTagDataRate, setterLen: 1, responseLen: 1, responseTail: 1, dataRate: true},
 	{setterTag: 0x29, getterTag: 0x4f, setterLen: 1, responseLen: 1},
 	{setterTag: 0x2a, getterTag: 0x50, setterLen: 1, responseLen: 1, mask: 0x03},
 	{setterTag: 0x2b, getterTag: 0x51, setterLen: 1, responseLen: 1, mask: 0x01},
@@ -140,7 +143,7 @@ var smartLabelV2Dialect = newDialectSpec(dialectLimits{maxCommands: 30, maxRespo
 	{setterTag: 0x22, getterTag: 0x42, setterLen: 4, responseLen: 4, prefixLen: 2},
 	{setterTag: 0x23, getterTag: 0x43, setterLen: 1, responseLen: 1},
 	{setterTag: 0x24, getterTag: 0x44, setterLen: 1, responseLen: 1},
-	{setterTag: 0x28, getterTag: 0x4e, setterLen: 1, responseLen: 1, dataRate: true},
+	{setterTag: 0x28, getterTag: 0x4e, setterLen: 1, responseLen: 1, setterTail: 1, responseTail: 1, dataRate: true},
 	{setterTag: 0x29, getterTag: 0x4c, setterLen: 2, responseLen: 2},
 	{setterTag: 0x2a, getterTag: 0x4d, setterLen: 1, responseLen: 1},
 	{setterTag: 0x2b, getterTag: 0x50, setterLen: 1, responseLen: 1},
