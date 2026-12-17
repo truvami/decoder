@@ -42,6 +42,7 @@ import (
 // |     |      |   6: DR1-3 array (EU868 SF9-11, US915 SF7-9)   |            |
 // |     |      |   7: ADR (SF7-12) for EU868                    |            |
 // |     |      | See: https://docs.truvami.com/docs/Devices/tag%20XL%20/Payload%20Format%20%20tag%20XL/#settings-downlink
+// | 63  | 2    | buffer level (heartbeat only)                  | uint16     |
 // | b1  | 0-32 | lte apn                                        | ascii      |
 // | b2  | 0-32 | lte api key (only reported as configured)      | ascii      |
 // | b3  | 9    | lte upload time of day (after 00:00 UTC)       | uint16, min|
@@ -106,6 +107,7 @@ const (
 	tlvTagResetCause            = 0x4a
 	tlvTagScanCounts            = 0x4b
 	tlvTagDataRate              = 0x4e
+	tlvTagBufferLevel           = 0x63
 	tlvTagLteApn                = 0xb1
 	tlvTagLteApiKey             = 0xb2
 	tlvTagLteConnection         = 0xb3
@@ -147,6 +149,7 @@ type Port151Payload struct {
 	ResetCause                           *uint32           `json:"resetCause"`
 	GnssScans                            *uint16           `json:"gnssScans"`
 	WifiScans                            *uint16           `json:"wifiScans"`
+	BufferLevel                          *uint16           `json:"bufferLevel"`
 	DataRate                             *decoder.DataRate `json:"dataRate"`
 	LteApn                               *string           `json:"lteApn"`
 	LteApiKeyConfigured                  *bool             `json:"lteApiKeyConfigured"`
@@ -366,6 +369,8 @@ func port151PayloadConfig() common.PayloadConfig {
 			{Name: "WifiScans", Tag: tlvTagScanCounts, Optional: true, Transform: func(v any) any {
 				return uint16(common.BytesToUint32(v.([]byte)) & 0xffff)
 			}},
+			// heartbeat telemetry, not tied to a buffered position uplink, so no FeatureBuffered
+			{Name: "BufferLevel", Tag: tlvTagBufferLevel, Optional: true, Transform: uint16At(0)},
 			{Name: "DataRate", Tag: tlvTagDataRate, Optional: true, Transform: func(v any) any {
 				if b, ok := v.([]byte); ok && len(b) > 0 {
 					return DataRateFromUint8(b[0])

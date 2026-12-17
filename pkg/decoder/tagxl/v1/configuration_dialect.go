@@ -125,6 +125,7 @@ var tagXLDialect = newDialectSpec(dialectLimits{maxCommands: 32, maxResponseByte
 	{getterTag: tlvTagScanCounts, responseLen: 4},
 	{getterTag: 0x4c, responseLen: 4},
 	{getterTag: 0x52, responseLen: 6},
+	{getterTag: tlvTagBufferLevel, responseLen: 2},
 }, map[byte]int{
 	actionTagAlarm:        2,
 	actionTagResetDevice:  0,
