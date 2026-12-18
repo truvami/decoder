@@ -106,4 +106,6 @@ jobs:
           args: release --clean --release-notes="${{ steps.notes.outputs.file }}"
         env:
           GOFLAGS: -mod=readonly
+          # A stable tag often shares its commit with the last RC tag.
+          GORELEASER_CURRENT_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
