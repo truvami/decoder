@@ -8,7 +8,7 @@ on:
 jobs:
   security-scan:
     name: Security scan
-    uses: truvami/ci-templates/.github/workflows/security-scan.yml@f21f00170224cb918029fe8014e5d38e61c2e645
+    uses: truvami/ci-templates/.github/workflows/security-scan.yml@v1
     permissions:
       contents: read
       issues: write
