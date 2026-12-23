@@ -247,7 +247,7 @@ jobs:
           install: true
 
       - name: GoReleaser (snapshot)
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@v7
         with:
           version: "~> v2"
           args: release --snapshot --skip=publish --clean
