@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-FROM golang:1.26
+FROM golang:1.27
 
 # Metadata as defined in OCI image spec annotations
 LABEL org.opencontainers.image.vendor="truvami"
